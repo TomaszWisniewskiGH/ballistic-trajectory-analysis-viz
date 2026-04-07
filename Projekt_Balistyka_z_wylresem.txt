@@ -1,0 +1,109 @@
+import math
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+
+pociski = {
+    "5.56x45 NATO": {"mass": 4.0, "velocity": 930, "Cd": 0.35, "A": 0.000241},
+    ".223 Remington": {"mass": 3.8, "velocity": 880, "Cd": 0.38, "A": 0.000241},
+    ".308 Winchester": {"mass": 12.5, "velocity": 760, "Cd": 0.45, "A": 0.000503},
+    "7.62x39 (AK)": {"mass": 14.5, "velocity": 710, "Cd": 0.48, "A": 0.000458},
+    "7.62x51 NATO": {"mass": 15.0, "velocity": 850, "Cd": 0.46, "A": 0.000458},
+    ".30-06 Springfield": {"mass": 15.5, "velocity": 890, "Cd": 0.47, "A": 0.000458},
+    ".243 Winchester": {"mass": 4.5, "velocity": 930, "Cd": 0.39, "A": 0.000366},
+    "6.5mm Creedmoor": {"mass": 10.5, "velocity": 870, "Cd": 0.42, "A": 0.000366},
+    "9mm Luger (karabinowe)": {"mass": 8.0, "velocity": 400, "Cd": 0.55, "A": 0.000636},
+    ".22 LR": {"mass": 2.6, "velocity": 350, "Cd": 0.50, "A": 0.000247}
+}
+
+# F = 0.5 * ρ * v^2 * Cd * A #
+
+
+
+
+
+
+print("Dostępne rodzaje pocisków: \n -------------------------------")
+
+
+for rodzaj in pociski.keys():           #Wyświetlenie dostępnych pocisków
+    print(rodzaj)
+print("-------------------------------") 
+while True:       #Sprawdzenie czy pocisk jest w bazie danych
+    rdz_pocisku =input("Podaj rodzaj pocisku:")
+
+    if rdz_pocisku not in pociski.keys():      
+        print(("Brak takiego pocisku w bazie danych\nSpróbuj ponownie"))
+    else:
+        break
+while True:             #Pobranie odległości do celu
+    odległość = input("\nPodaj odległość do celu w metrach: ")
+    if odległość.isdigit():
+        odległość =int(odległość)
+        break
+    else:
+        print("Podana wartość nie jest liczbą")
+    
+
+
+
+
+v_pocz = pociski[rdz_pocisku]['velocity']      # Prędkość początkowa [m/s]
+masa_g = pociski[rdz_pocisku]['mass']        # Masa [g] (pamiętaj, że w Twoim słowniku jest w gramach!)
+wsp_cd = pociski[rdz_pocisku]['Cd']        # Współczynnik oporu (bezwymiarowy)
+pow_a = pociski[rdz_pocisku]['A']     # Pole powierzchni [m^2]
+gestosc_rho = 1.225  # Gęstość powietrza [kg/m^3]
+dystans_x = odległość    # Dystans do celu [m]
+masa_kg = masa_g / 1000.0
+k = (0.5 * gestosc_rho * wsp_cd * pow_a) / masa_kg
+v_koncowa = v_pocz * math.exp(-k * dystans_x)
+spadek_v = v_pocz - v_koncowa
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+t = int(odległość) / int(pociski[rdz_pocisku]["velocity"])
+g= 9.78
+#print(type(g))
+#print(type(t))
+spadek_pocisku = t * g
+
+print("Pocisk spadnie", round(spadek_pocisku, 0), "metra")
+czas_1_metry = 1 / int(pociski[rdz_pocisku]["velocity"])
+spadek_na_metr = czas_1_metry * g
+v = int(pociski[rdz_pocisku]["velocity"])
+print(v)
+y=[]
+x=[]
+
+for i in range(odległość + 1):
+    v = v-1
+    y.append(-(1 / v * g*i))
+    x.append(i)
+
+print(x)
+print(y)
+
+plt.plot(x, y)
+plt.title("Wykres funkcji")
+plt.xlabel("dystans [m]")
+plt.ylabel("opad pocisku [m]")
+plt.grid(True)
+plt.show()
